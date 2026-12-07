@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getAccessToken, ReauthError } from "@/lib/gmail";
+import { resumePausedCampaigns } from "@/lib/resume";
 
 // Step 2 of sign-in: Google sends the user back here with a one-time code.
 // We swap it for tokens, sign the user into Supabase with Google's ID token,
@@ -68,10 +70,20 @@ export async function GET(req: NextRequest) {
     }
   } else {
     // Normal sign-ins skip Google's permission screen, so no new refresh token comes back.
-    // Fine if one is saved already; otherwise go through the permission screen once.
+    // Fine if the saved one still works. If none is saved, or the saved one is dead
+    // (revoked, or the 7-day expiry while the Google app is in Testing), go through the
+    // permission screen once: that is the only way Google hands out a new one.
     const { data: existing } = await admin.from("gmail_tokens").update({ scopes, updated_at: new Date().toISOString() })
-      .eq("user_id", data.user.id).select("user_id").maybeSingle();
+      .eq("user_id", data.user.id).select("refresh_token").maybeSingle();
     if (!existing) return go("/?consent=1");
+    try {
+      await getAccessToken(existing.refresh_token);
+    } catch (e) {
+      if (e instanceof ReauthError) return go("/?consent=1");
+      // Google hiccup: the token may be fine. Don't block sign-in; the sender retries.
+    }
   }
+  // A working token is on file now, so restart anything that paused waiting for it.
+  await resumePausedCampaigns(admin, data.user.id).catch((e) => console.error("Resuming paused campaigns failed:", e));
   return go(next.startsWith("/settings") ? "/settings?from=google" : next.startsWith("/") && !next.startsWith("//") ? next : "/campaigns");
 }

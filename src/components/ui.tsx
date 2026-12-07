@@ -191,7 +191,7 @@ export function PausedBanner({ waiting, onSignIn }: { waiting: number; onSignIn:
       <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-coral/14 text-coral-ink"><Pause size={16} /></span>
       <div className="flex flex-[1_1_320px] flex-col gap-1">
         <span className="text-[17px] font-medium">Google sign-in expired.</span>
-        <span className="text-[15px] text-[#d6c2be]">Sign in again, then hit Schedule to send the rest. {waiting} still waiting.</span>
+        <span className="text-[15px] text-[#d6c2be]">Sign in again and the rest picks up from there. {waiting} still waiting.</span>
       </div>
       <button onClick={onSignIn} className="btn-primary !h-[46px] !px-5 !text-base">Sign in again</button>
     </div>

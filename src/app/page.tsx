@@ -63,6 +63,10 @@ function SignIn() {
           <span>Sends from your Gmail. Can&apos;t read your inbox.</span>
         </div>
         <span className="mono text-xs tracking-[0.04em] text-dim">[ v0.2 &nbsp;/&nbsp; FOR PERSONAL SENDING ]</span>
+        <nav className="flex gap-4 text-xs text-dim">
+          <a href="/privacy" className="hover:text-muted">Privacy</a>
+          <a href="/terms" className="hover:text-muted">Terms</a>
+        </nav>
       </div>
     </main>
   );
